@@ -1,12 +1,9 @@
 {
-  "name": "pharma-clash-final",
+  "name": "pharma-clash",
   "version": "2.0.0",
   "private": true,
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "express": "^4.22.3",
-    "ws": "^8.21.3"
-  }
+  "description": "Pharma Clash — real-time multiplayer pharmaceutical quiz battle",
+  "scripts": {"start": "node server.js", "check": "node --check server.js"},
+  "engines": {"node": ">=18"},
+  "dependencies": {"express": "^4.21.2", "ws": "^8.18.0"}
 }

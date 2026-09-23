@@ -1,131 +1,301 @@
-const express=require('express');
-const http=require('http');
-const path=require('path');
-const crypto=require('crypto');
-const {WebSocketServer}=require('ws');
-const app=express();
-const server=http.createServer(app);
-app.use(express.static(path.join(__dirname,'public')));
-app.get('*',(_,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
-const wss=new WebSocketServer({server});
-const rooms=new Map();
-const questions=[
- {cat:'Pharmacology',q:'Which receptor is primarily responsible for bronchodilation by salbutamol?',a:['α1','β1','β2','M3'],c:2},
- {cat:'Pharmaceutics',q:'What is the main purpose of a disintegrant in a tablet?',a:['Improve color','Promote tablet breakup','Increase sweetness','Prevent oxidation'],c:1},
- {cat:'Pharmaceutical Analysis',q:'Which technique is commonly used for separation and quantitative analysis of drug compounds?',a:['HPLC','TGA','DSC','Karl Fischer'],c:0},
- {cat:'Pharmacokinetics',q:'The time required for plasma drug concentration to decrease by half is called:',a:['Clearance','Half-life','Bioavailability','Volume of distribution'],c:1},
- {cat:'Industrial Pharmacy',q:'Which test is primarily used to evaluate tablet resistance to abrasion?',a:['Friability','Dissolution','Disintegration','Hardness'],c:0},
- {cat:'Medicinal Chemistry',q:'Which functional group is characteristic of an amide?',a:['R–CO–NR₂','R–OH','R–CHO','R–CO–R'],c:0},
- {cat:'Microbiology',q:'Which structure is primarily responsible for bacterial peptidoglycan synthesis?',a:['Ribosome','Cell wall','Mitochondrion','Golgi apparatus'],c:1},
- {cat:'Pharmaceutical Jurisprudence',q:'Which Indian legislation primarily regulates the import, manufacture, distribution and sale of drugs and cosmetics?',a:['Drugs and Cosmetics Act, 1940','Companies Act, 2013','RTI Act, 2005','Factories Act, 1948'],c:0},
- {cat:'Biochemistry',q:'Which organelle is the major site of oxidative phosphorylation?',a:['Lysosome','Ribosome','Mitochondrion','Golgi apparatus'],c:2},
- {cat:'Ocular Pharmaceutics',q:'Which dosage form is specifically designed for application to the eye?',a:['Ophthalmic ointment','Enteric tablet','Suppository','Transdermal patch'],c:0},
- {cat:'Pharmacology',q:'Which drug class blocks histamine H1 receptors?',a:['Antihistamines','ACE inhibitors','Loop diuretics','Antacids'],c:0},
- {cat:'Pharmaceutics',q:'A material added to a formulation to reduce interfacial tension between immiscible liquids is a:',a:['Surfactant','Disintegrant','Glidant','Binder'],c:0},
- {cat:'Pharmaceutical Analysis',q:'Beer-Lambert law relates absorbance primarily to:',a:['Concentration','Particle size','Viscosity','Melting point'],c:0},
- {cat:'Pharmacokinetics',q:'Which parameter describes the fraction of an administered dose reaching systemic circulation unchanged?',a:['Bioavailability','Clearance','Half-life','Loading dose'],c:0},
- {cat:'Pharmaceutics',q:'A rheometer is commonly used to characterize:',a:['Rheological behavior','Microbial sterility only','Tablet weight only','Elemental composition'],c:0}
-];
-function id(){return crypto.randomBytes(5).toString('hex')}
-function roomCode(){let c;do c=String(Math.floor(100000+Math.random()*900000));while(rooms.has(c));return c}
-function send(ws,m){if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))}
-function broadcast(r,m){r.players.forEach(p=>send(p.ws,m))}
-function pub(r){return r.players.map(p=>({id:p.id,name:p.name,score:p.score,hp:p.hp,combo:p.combo,answered:p.answered,powerups:p.powerups,questionVote:p.questionVote}))}
-function voteSummary(r){
- const counts={10:0,20:0,30:0};
- r.players.forEach(p=>{if(p.questionVote)counts[p.questionVote]++});
- return counts;
+const express = require('express');
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const { WebSocketServer } = require('ws');
+
+const PORT = Number(process.env.PORT || 3000);
+const QUESTION_TIME = 15;
+const MAX_PLAYERS = 8;
+const MIN_PLAYERS = 2;
+const MATCH_LENGTHS = [10, 20, 30];
+const RESULTS_MS = 4200;
+const RECONNECT_MS = 15000;
+
+const bankPath = path.join(__dirname, 'data', 'pharma_mcq_bank_500.json');
+const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
+if (!Array.isArray(bank.questions) || bank.questions.length !== 500) {
+  throw new Error('Expected a 500-question pharma MCQ bank.');
 }
-function chosenQuestionCount(r){
- const votes=r.players.map(p=>p.questionVote).filter(Boolean);
- if(!votes.length)return null;
- const counts=voteSummary(r);
- const max=Math.max(counts[10],counts[20],counts[30]);
- const winners=[10,20,30].filter(n=>counts[n]===max);
- return winners.length===1?winners[0]:null;
+
+const app = express();
+const server = http.createServer(app);
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('*', (_, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+const wss = new WebSocketServer({ server });
+const rooms = new Map();
+
+const DIFFICULTY_PLAN = {
+  10: ['easy','easy','easy','moderate','moderate','moderate','moderate','hard','hard','hard'],
+  20: ['easy','easy','easy','easy','easy','moderate','moderate','moderate','moderate','moderate','moderate','moderate','moderate','hard','hard','hard','hard','hard','hard','hard'],
+  30: ['easy','easy','easy','easy','easy','easy','easy','moderate','moderate','moderate','moderate','moderate','moderate','moderate','moderate','moderate','moderate','moderate','hard','hard','hard','hard','hard','hard','hard','hard','hard','hard','hard','hard']
+};
+
+const POWERUPS = ['double', 'antidote', 'adrenaline'];
+const powerLabel = { double: 'Double Dose', antidote: 'Antidote', adrenaline: 'Adrenaline' };
+
+function cleanName(name) {
+  const s = String(name || 'Player').replace(/[<>]/g, '').trim().slice(0, 18);
+  return s || 'Player';
 }
-function snap(r){return {type:'state',room:r.code,hostId:r.hostId,phase:r.phase,round:r.round,time:r.time,players:pub(r),question:r.phase==='question'?{cat:r.question.cat,q:r.question.q,a:r.question.a}:null,questionVotes:voteSummary(r),questionCount:chosenQuestionCount(r)}}
-function resetPlayers(r){r.players.forEach(p=>{p.score=0;p.hp=100;p.combo=0;p.answered=false;p.powerups=[];p.activePowerup=null;p.shield=false;p.questionVote=null})}
-function buildQuestionDeck(count){
-  const pool=questions.map((q,i)=>({...q,id:i}));
-  const deck=[];
-  let lastId=-1;
-  while(deck.length<count){
-    const roundPool=pool.filter(q=>q.id!==lastId);
-    for(let i=roundPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roundPool[i],roundPool[j]]=[roundPool[j],roundPool[i]]}
-    for(const q of roundPool){
-      if(deck.length>=count)break;
-      deck.push({...q});
-      lastId=q.id;
-    }
+function send(ws, msg) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg));
+}
+function broadcast(room, msg) { room.players.forEach(p => send(p.ws, msg)); }
+function makeCode() {
+  let code;
+  do code = String(Math.floor(100000 + Math.random() * 900000)); while (rooms.has(code));
+  return code;
+}
+function token() { return crypto.randomBytes(18).toString('hex'); }
+function shuffle(a) {
+  const x = [...a];
+  for (let i = x.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [x[i], x[j]] = [x[j], x[i]];
+  }
+  return x;
+}
+function canonicalQuestion(q) {
+  return q.question.toLowerCase().replace(/\[[^\]]+\]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function makeQuestionDeck(total) {
+  const plan = DIFFICULTY_PLAN[total];
+  const usedIds = new Set();
+  const usedCanon = new Set();
+  const deck = [];
+  for (const difficulty of plan) {
+    let pool = shuffle(bank.questions.filter(q => q.difficulty === difficulty && !usedIds.has(q.id) && !usedCanon.has(canonicalQuestion(q))));
+    if (!pool.length) pool = shuffle(bank.questions.filter(q => q.difficulty === difficulty && !usedIds.has(q.id)));
+    if (!pool.length) pool = shuffle(bank.questions.filter(q => !usedIds.has(q.id)));
+    const q = pool[0];
+    usedIds.add(q.id); usedCanon.add(canonicalQuestion(q));
+    deck.push(prepareQuestion(q));
   }
   return deck;
 }
-function startRound(r){clearTimeout(r.timer);r.round++;if(r.round>=r.questionCount){finishMatch(r);return}r.phase='question';r.question=r.questionDeck[r.round];r.time=15;r.players.forEach(p=>p.answered=false);broadcast(r,snap(r));r.timer=setInterval(()=>{r.time--;broadcast(r,{type:'tick',time:r.time});if(r.time<=0)finishRound(r)},1000)}
-function finishRound(r){if(r.phase!=='question')return;clearInterval(r.timer);r.timer=null;r.phase='results';broadcast(r,{type:'results',correct:r.question.c,players:pub(r),round:r.round});r.timer=setTimeout(()=>startRound(r),2800)}
-function finishMatch(r){clearInterval(r.timer);r.timer=null;r.phase='finished';broadcast(r,{type:'finished',players:pub(r)})}
-function addPowerupIfMilestone(p,round){const map={2:'double',5:'shield',7:'adrenaline'};if(map[round]&&!p.powerups.includes(map[round]))p.powerups.push(map[round])}
-wss.on('connection',ws=>{
- ws.id=id();
- ws.on('message',raw=>{
-  let m;try{m=JSON.parse(raw)}catch{return}
-  if(m.type==='create'){
-   const code=roomCode(),r={code,hostId:ws.id,players:[],phase:'lobby',round:-1,time:0,timer:null,question:null,questionDeck:[],questionVotes:{}};
-   r.players.push({id:ws.id,name:String(m.name||'Player').trim().slice(0,20)||'Player',score:0,hp:100,combo:0,answered:false,powerups:[],activePowerup:null,shield:false,questionVote:null,ws});rooms.set(code,r);ws.room=code;send(ws,snap(r));return
-  }
-  if(m.type==='join'){
-   const r=rooms.get(String(m.code||''));if(!r)return send(ws,{type:'error',message:'Room not found. Check the 6-digit code.'});
-   if(r.phase!=='lobby')return send(ws,{type:'error',message:'That battle has already started.'});
-   if(r.players.length>=8)return send(ws,{type:'error',message:'Room is full (8 players).'});
-   const name=String(m.name||'Player').trim().slice(0,20)||'Player';
-   r.players.push({id:ws.id,name,score:0,hp:100,combo:0,answered:false,powerups:[],activePowerup:null,shield:false,questionVote:null,ws});ws.room=r.code;broadcast(r,snap(r));return
-  }
-  const r=rooms.get(ws.room);if(!r)return;const p=r.players.find(x=>x.id===ws.id);if(!p)return;
-  if(m.type==='questionVote'&&r.phase==='lobby'){
-   const n=Number(m.count);
-   if(![10,20,30].includes(n))return;
-   p.questionVote=n;
-   const allVoted=r.players.every(x=>x.questionVote);
-   const chosen=chosenQuestionCount(r);
-   broadcast(r,{...snap(r),type:'voteUpdate',allVoted,chosen});
-   return;
-  }
-  if(m.type==='start'&&p.id===r.hostId&&r.players.length>=2&&r.phase==='lobby'){
-   if(!r.players.every(x=>x.questionVote)){send(ws,{type:'error',message:'Everyone must vote for 10, 20, or 30 questions before the battle starts.'});return}
-   const chosen=chosenQuestionCount(r);
-   if(!chosen){send(ws,{type:'error',message:'The vote is tied. The host must choose one of the tied options.'});return}
-   resetPlayers(r);r.questionCount=chosen;r.questionDeck=buildQuestionDeck(chosen);startRound(r);return
-  }
-  if(m.type==='resolveVote'&&p.id===r.hostId&&r.phase==='lobby'){
-   const n=Number(m.count);
-   if(![10,20,30].includes(n))return;
-   const counts=voteSummary(r), max=Math.max(counts[10],counts[20],counts[30]);
-   if(counts[n]!==max)return;
-   r.players.forEach(x=>x.questionVote=n);
-   resetPlayers(r);r.questionCount=n;r.questionDeck=buildQuestionDeck(n);startRound(r);return
-  }
-  if(m.type==='answer'&&r.phase==='question'&&!p.answered){
-   p.answered=true;const ok=Number(m.index)===r.question.c;
-   if(ok){const elapsed=15-r.time;let pts=Math.max(75,150-elapsed*5);if(p.activePowerup==='double'){pts*=2;p.activePowerup=null;p.powerups=p.powerups.filter(x=>x!=='double')}if(p.activePowerup==='adrenaline'){pts+=50;p.activePowerup=null;p.powerups=p.powerups.filter(x=>x!=='adrenaline')}p.score+=pts;p.combo++;addPowerupIfMilestone(p,r.round)}else p.combo=0;
-   send(ws,{type:'answerAck',correct:ok,points:ok?Math.max(75,150-(15-r.time)*5):0,combo:p.combo,players:pub(r)});
-   broadcast(r,{type:'playerUpdate',players:pub(r)});
-   if(r.players.every(x=>x.answered))finishRound(r);return
-  }
-  if(m.type==='attack'&&r.phase==='results'){
-   const target=r.players.find(x=>x.id===m.target);if(!target||target.id===p.id||p.combo<3)return;
-   if(target.shield){target.shield=false;target.powerups=target.powerups.filter(x=>x!=='shield');p.combo=0;broadcast(r,{type:'attackBlocked',attacker:p.name,target:target.name,players:pub(r)});return;}
-   target.hp=Math.max(0,target.hp-10);p.combo=0;broadcast(r,{type:'attackEvent',attacker:p.name,target:target.name,players:pub(r)});return
-  }
-  if(m.type==='powerup'&&r.phase==='question'){
-   const power=String(m.power);if(!p.powerups.includes(power)||p.activePowerup)return;
-   if(power==='shield'){p.powerups=p.powerups.filter(x=>x!=='shield');p.shield=true;p.activePowerup='shield';broadcast(r,{type:'powerupEvent',name:p.name,power,players:pub(r)});}
-   if(power==='adrenaline'){p.powerups=p.powerups.filter(x=>x!=='adrenaline');p.activePowerup='adrenaline';broadcast(r,{type:'powerupEvent',name:p.name,power,players:pub(r)});}
-   if(power==='double'){p.powerups=p.powerups.filter(x=>x!=='double');p.activePowerup='double';broadcast(r,{type:'powerupEvent',name:p.name,power,players:pub(r)});}
-   return
-  }
-  if(m.type==='again'&&r.phase==='finished'&&p.id===r.hostId){resetPlayers(r);r.questionDeck=buildQuestionDeck(r.questionCount||10);startRound(r);return}
-  if(m.type==='home'&&p.id===r.hostId){clearInterval(r.timer);clearTimeout(r.timer);r.phase='lobby';r.round=-1;r.time=0;r.question=null;r.questionDeck=[];r.questionCount=null;r.players.forEach(x=>x.questionVote=null);resetPlayers(r);broadcast(r,snap(r));}
- });
- ws.on('close',()=>{const r=rooms.get(ws.room);if(!r)return;const p=r.players.find(x=>x.id===ws.id);if(!p)return;p.ws=null;setTimeout(()=>{const rr=rooms.get(ws.room);if(!rr)return;const q=rr.players.find(x=>x.id===ws.id);if(q&&q.ws===null){rr.players=rr.players.filter(x=>x.id!==ws.id);if(rr.hostId===ws.id)rr.hostId=rr.players[0]?.id||null;broadcast(rr,snap(rr));}if(rr.players.length===0){clearInterval(rr.timer);clearTimeout(rr.timer);rooms.delete(rr.code)}},15000)})
+function prepareQuestion(q) {
+  const options = q.options.map((text, index) => ({ text, originalIndex: index }));
+  const shuffled = shuffle(options);
+  return {
+    id: q.id,
+    question: q.question,
+    subject: q.subject,
+    topic: q.topic,
+    difficulty: q.difficulty,
+    important: !!q.important,
+    explanation: q.explanation,
+    options: shuffled.map(x => x.text),
+    correctIndex: shuffled.findIndex(x => x.originalIndex === q.answerIndex)
+  };
+}
+function publicQuestion(q) {
+  return { id:q.id, question:q.question, subject:q.subject, topic:q.topic, difficulty:q.difficulty, important:q.important, options:q.options };
+}
+function publicPlayer(p) {
+  return {
+    id:p.id, name:p.name, score:p.score, hp:p.hp, combo:p.combo,
+    answered:p.answered, connected:!!p.ws, attackReady:p.attackReady,
+    powerups:{ double:p.powerups.double, antidote:p.powerups.antidote, adrenaline:p.powerups.adrenaline }
+  };
+}
+function snapshot(room) {
+  const q = room.phase === 'question' && room.questions[room.round] ? publicQuestion(room.questions[room.round]) : null;
+  return {
+    type:'state', roomCode:room.code, hostId:room.hostId, phase:room.phase,
+    players:room.players.map(publicPlayer), round:room.round, total:room.matchLength,
+    timeLeft:room.timeLeft, question:q, votes:room.votes, voteByPlayer:room.voteByPlayer, matchLength:room.matchLength,
+    tieOptions:room.tieOptions || []
+  };
+}
+function newPlayer(id, name, ws, session) {
+  return { id, session, name, ws, score:0, hp:100, combo:0, answered:false, attackReady:false,
+    powerups:{double:0, antidote:0, adrenaline:0}, effects:{double:false, antidote:false, adrenaline:false}, pendingPowerups:[], lastAnswer:null };
+}
+function newRoom(code) {
+  return { code, hostId:null, players:[], phase:'lobby', round:-1, matchLength:null,
+    votes:{10:0,20:0,30:0}, voteByPlayer:{}, tieOptions:[], questions:[], timeLeft:0,
+    timer:null, resultsTimer:null, currentAnswers:new Map() };
+}
+function resetPlayer(p) {
+  p.score=0; p.hp=100; p.combo=0; p.answered=false; p.attackReady=false;
+  p.powerups={double:0,antidote:0,adrenaline:0}; p.effects={double:false,antidote:false,adrenaline:false}; p.pendingPowerups=[]; p.lastAnswer=null;
+}
+function grantPowerup(room) {
+  const connected = room.players.filter(p=>p.ws);
+  if (!connected.length) return;
+  connected.forEach(p => {
+    const type = POWERUPS[Math.floor(Math.random()*POWERUPS.length)];
+    p.powerups[type] += 1;
+  });
+  broadcast(room, {type:'powerupAward', players:room.players.map(publicPlayer)});
+}
+function startGame(room, selectedLength) {
+  clearInterval(room.timer); clearTimeout(room.resultsTimer);
+  room.matchLength = selectedLength || room.matchLength || 10;
+  room.questions = makeQuestionDeck(room.matchLength);
+  room.round = -1; room.phase='lobby'; room.timeLeft=0; room.tieOptions=[];
+  room.players.forEach(resetPlayer);
+  startRound(room);
+}
+function chooseLength(room) {
+  const counts = MATCH_LENGTHS.map(n => [n, room.votes[n] || 0]);
+  const max = Math.max(...counts.map(x=>x[1]));
+  const leaders = counts.filter(x=>x[1]===max).map(x=>x[0]);
+  if (max === 0) return {status:'waiting'};
+  if (leaders.length > 1) return {status:'tie', options:leaders};
+  return {status:'winner', length:leaders[0]};
+}
+function startAfterVoting(room) {
+  if (room.players.length < MIN_PLAYERS) return;
+  if (room.players.some(p=>!room.voteByPlayer[p.id])) return;
+  const result = chooseLength(room);
+  if (result.status==='winner') return startGame(room, result.length);
+  room.tieOptions=result.options;
+  room.phase='voteTie';
+  broadcast(room, snapshot(room));
+}
+function startRound(room) {
+  clearInterval(room.timer); room.timer=null;
+  room.round += 1;
+  if (room.round >= room.matchLength) return endGame(room);
+  room.phase='question'; room.timeLeft=QUESTION_TIME; room.currentAnswers=new Map();
+  room.players.forEach(p=>{p.answered=false;p.lastAnswer=null;});
+  broadcast(room, {...snapshot(room), type:'round'});
+  room.timer=setInterval(()=>{
+    if (room.phase !== 'question') return;
+    room.timeLeft -= 1;
+    broadcast(room, {type:'tick', timeLeft:room.timeLeft});
+    if (room.timeLeft <= 0) finishRound(room);
+  },1000);
+}
+function scoreFor(timeLeft, player, correct) {
+  if (!correct) return 0;
+  const elapsed = QUESTION_TIME - timeLeft;
+  let points = Math.max(75, 150 - Math.floor(elapsed * 8));
+  if (player.effects.adrenaline) { points += 30; player.effects.adrenaline = false; }
+  if (player.effects.double) { points *= 2; player.effects.double = false; }
+  return points;
+}
+function finishRound(room) {
+  if (room.phase !== 'question') return;
+  clearInterval(room.timer); room.timer=null; room.phase='results';
+  const q=room.questions[room.round];
+  const correctText=q.options[q.correctIndex];
+  broadcast(room,{type:'results', correctIndex:q.correctIndex, correctText, explanation:q.explanation,
+    subject:q.subject, topic:q.topic, difficulty:q.difficulty, players:room.players.map(publicPlayer), round:room.round,
+    total:room.matchLength});
+  if ([2,5,7].includes(room.round)) grantPowerup(room);
+  room.resultsTimer=setTimeout(()=> room.round+1 >= room.matchLength ? endGame(room) : startRound(room), RESULTS_MS);
+}
+function endGame(room) {
+  clearInterval(room.timer); clearTimeout(room.resultsTimer);
+  room.timer=null; room.resultsTimer=null; room.phase='finished';
+  const standings=[...room.players].sort((a,b)=>b.score-a.score);
+  broadcast(room,{type:'finished',players:standings.map(publicPlayer),matchLength:room.matchLength});
+}
+function applyVote(room, player, length) {
+  length=Number(length); if (!MATCH_LENGTHS.includes(length)) return false;
+  const old=room.voteByPlayer[player.id];
+  if (old) room.votes[old]=Math.max(0,(room.votes[old]||0)-1);
+  room.voteByPlayer[player.id]=length; room.votes[length]=(room.votes[length]||0)+1;
+  return true;
+}
+function removePlayer(room, p) {
+  const old=room.voteByPlayer[p.id];
+  if(old) room.votes[old]=Math.max(0,(room.votes[old]||0)-1);
+  delete room.voteByPlayer[p.id];
+  room.players=room.players.filter(x=>x!==p);
+  if(room.hostId===p.id) room.hostId=room.players[0]?.id||null;
+  if(!room.players.length){ clearInterval(room.timer); clearTimeout(room.resultsTimer); rooms.delete(room.code); return; }
+  broadcast(room,snapshot(room));
+}
+
+wss.on('connection', ws=>{
+  ws.clientId=crypto.randomBytes(8).toString('hex'); ws.room=null; ws.session=null;
+  ws.on('message', raw=>{
+    let m; try{m=JSON.parse(raw);}catch{return send(ws,{type:'error',message:'Invalid message.'});}
+    if(m.type==='create'){
+      const code=makeCode(), session=token(), room=newRoom(code);
+      const p=newPlayer(ws.clientId,cleanName(m.name),ws,session);
+      room.hostId=p.id; room.players.push(p); rooms.set(code,room); ws.room=code; ws.session=session; ws.playerId=p.id;
+      return send(ws,{...snapshot(room),session,me:p.id});
+    }
+    if(m.type==='join'){
+      const room=rooms.get(String(m.code||''));
+      if(!room) return send(ws,{type:'error',message:'Room not found. Check the 6-digit code.'});
+      if(room.phase!=='lobby' && room.phase!=='voteTie' && room.phase!=='finished') return send(ws,{type:'error',message:'That match is already in progress.'});
+      if(room.players.length>=MAX_PLAYERS) return send(ws,{type:'error',message:'Room is full (8 players).'});
+      const session=token(), p=newPlayer(ws.clientId,cleanName(m.name),ws,session);
+      room.players.push(p); ws.room=room.code; ws.session=session; ws.playerId=p.id;
+      return send(ws,{...snapshot(room),session,me:p.id});
+    }
+    if(m.type==='reconnect'){
+      const room=rooms.get(String(m.code||'')); if(!room) return send(ws,{type:'error',message:'Room expired.'});
+      const p=room.players.find(x=>x.session===String(m.session||''));
+      if(!p) return send(ws,{type:'error',message:'Reconnect session not found.'});
+      if(p.ws && p.ws!==ws) p.ws.close();
+      p.ws=ws; ws.playerId=p.id; ws.room=room.code; ws.session=p.session;
+      return send(ws,{...snapshot(room),session:p.session,me:p.id,reconnected:true});
+    }
+    const room=rooms.get(ws.room); if(!room) return;
+    const player=room.players.find(p=>p.id===ws.playerId);
+    if(!player) return;
+
+    if(m.type==='vote' && room.phase==='lobby'){
+      if(applyVote(room,player,m.length)) { broadcast(room,snapshot(room)); startAfterVoting(room); }
+      return;
+    }
+    if(m.type==='tieVote' && room.phase==='voteTie' && player.id===room.hostId){
+      const length=Number(m.length); if(room.tieOptions.includes(length)) startGame(room,length);
+      return;
+    }
+    if(m.type==='start' && player.id===room.hostId && room.phase==='lobby' && room.players.length>=MIN_PLAYERS){
+      if(room.players.some(p=>!room.voteByPlayer[p.id])) return send(ws,{type:'error',message:'Everyone must vote for 10, 20, or 30 questions first.'});
+      startAfterVoting(room); return;
+    }
+    if(m.type==='answer' && room.phase==='question' && !player.answered){
+      player.answered=true;
+      const q=room.questions[room.round];
+      const index=Number(m.index);
+      const correct=index===q.correctIndex;
+      const points=scoreFor(room.timeLeft,player,correct);
+      if(correct){ player.score += points; player.combo += 1; if(player.combo>=3) player.attackReady=true; }
+      else player.combo=0;
+      player.lastAnswer={correct,points,index};
+      send(ws,{type:'answerAck',correct,points,combo:player.combo,attackReady:player.attackReady,correctIndex:q.correctIndex,correctText:q.options[q.correctIndex]});
+      if(room.players.every(p=>p.answered)) finishRound(room);
+      return;
+    }
+    if(m.type==='usePowerup' && room.phase==='question' && !player.answered){
+      const type=String(m.powerup||'');
+      if(!POWERUPS.includes(type) || player.powerups[type] <= 0) return send(ws,{type:'error',message:'That power-up is not available.'});
+      player.powerups[type] -= 1;
+      player.effects[type] = true;
+      send(ws,{type:'powerupUsed',powerup:type,players:room.players.map(publicPlayer)});
+      return;
+    }
+    if(m.type==='attack' && room.phase==='results' && player.attackReady){
+      const target=room.players.find(p=>p.id===String(m.target));
+      if(!target || target.id===player.id) return send(ws,{type:'error',message:'Choose another player.'});
+      if(target.effects.antidote){ target.effects.antidote=false; player.attackReady=false; player.combo=0; broadcast(room,{type:'attackEvent',blocked:true,attacker:player.name,target:target.name,players:room.players.map(publicPlayer)}); return; }
+      player.attackReady=false; player.combo=0; target.hp=Math.max(0,target.hp-10);
+      broadcast(room,{type:'attackEvent',blocked:false,attacker:player.name,target:target.name,players:room.players.map(publicPlayer)});
+      return;
+    }
+    if(m.type==='again' && room.phase==='finished' && player.id===room.hostId){ startGame(room,room.matchLength); return; }
+  });
+  ws.on('close',()=>{
+    const room=rooms.get(ws.room); if(!room) return;
+    const p=room.players.find(x=>x.id===ws.playerId); if(!p) return;
+    p.ws=null;
+    setTimeout(()=>{
+      const r=rooms.get(ws.room); if(!r) return;
+      const still=r.players.find(x=>x.session===p.session);
+      if(still && !still.ws) removePlayer(r,still);
+    },RECONNECT_MS);
+  });
 });
-server.listen(process.env.PORT||3000,()=>console.log(`Pharma Clash on http://localhost:${process.env.PORT||3000}`));
+
+server.listen(PORT,()=>console.log(`Pharma Clash running on http://localhost:${PORT}`));

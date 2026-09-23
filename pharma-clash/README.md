@@ -1,28 +1,30 @@
-# Pharma Clash — Final
+# Pharma Clash v2
 
-## Requirements
-- Node.js 18+
-- npm
+A real-time 2–8 player pharmaceutical quiz battle built with Node.js, Express and WebSocket.
 
-## Run
-```bash
-npm install
-npm start
-```
-Open http://localhost:3000
+## Included
+- 500-question Pharma MCQ bank in `data/pharma_mcq_bank_500.json`
+- Original editable CSV in `data/pharma_mcq_bank_500.csv`
+- 15-second questions
+- 10/20/30 question voting with host tie-break
+- Server-authoritative question selection and answer validation
+- Randomized option order every match
+- Difficulty progression
+- Speed scoring and combo system
+- 3-combo 10 HP attack
+- Double Dose, Antidote and Adrenaline power-ups
+- Reconnect session for temporary disconnects
+- Mobile-first navy/blue/cyan/violet UI; no black/red-heavy theme
+- Non-blocking feedback; no browser alert/confirm popups
 
-## Multiplayer local test
-Open the URL in two browser windows on the same computer. Create a room in one, join with the 6-digit code in the other, then start the battle.
+## Run locally
+1. Install Node.js 18+.
+2. Run `npm install`.
+3. Run `npm start`.
+4. Open `http://localhost:3000`.
+5. To test multiplayer, open the URL from two devices on the same network using the host machine's LAN IP, e.g. `http://192.168.x.x:3000`.
 
-## Project structure
-- package.json
-- server.js
-- public/index.html
+## Deployment
+This version uses a persistent WebSocket server. Deploy the Node app to a WebSocket-capable host such as Render, Railway, Fly.io or a VPS. A standard Vercel serverless function is not suitable for the persistent WebSocket server itself.
 
-Do not delete any of these files.
-
-
-## Latest gameplay update
-- Each question now has a 15-second timer.
-- Answer feedback is a non-blocking in-game toast; there are no browser OK popups.
-- The toast disappears automatically so it never interrupts the next question.
+If you want a Vercel frontend later, split the frontend and WebSocket backend into separate deployments and set the production WebSocket URL in the client.
