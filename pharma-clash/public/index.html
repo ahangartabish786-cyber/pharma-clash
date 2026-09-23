@@ -2,619 +2,349 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1430">
-<title>Pharma Clash — Think Fast. Know More. Master the Lab.</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1228">
+<title>Pharma Clash — Live Pharmaceutical Battle</title>
+<meta name="description" content="Pharma Clash is a live 2–8 player pharmaceutical quiz battle. Think fast, build combos, unlock attacks and top the leaderboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Manrope:wght@400;500;600;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a1228;
-  --bg-2:#0d1a3a;
-  --surface:rgba(18,32,64,.72);
-  --surface-2:rgba(12,24,50,.85);
-  --line:rgba(120,160,230,.18);
-  --line-strong:rgba(130,175,255,.34);
-  --text:#f3f7ff;
-  --muted:#9db0d4;
-  --cyan:#22d3ee;
-  --blue:#3b82f6;
-  --violet:#8b5cf6;
-  --teal:#14b8a6;
-  --amber:#f59e0b;
-  --magenta:#ec4899;
-  --radius:18px;
-  --shadow:0 24px 60px -24px rgba(3,8,24,.85);
-  --ring:0 0 0 3px rgba(34,211,238,.35);
+  --bg:#0a1228;--bg2:#0d1a3a;--surface:rgba(18,32,64,.72);--surface2:rgba(24,44,84,.6);
+  --line:rgba(120,160,230,.18);--line2:rgba(120,160,230,.32);
+  --text:#f2f7ff;--muted:#9fb2cf;
+  --cyan:#22d3ee;--blue:#3b82f6;--violet:#8b5cf6;--teal:#14b8a6;--amber:#f59e0b;--magenta:#ec4899;
+  --shadow:0 24px 70px rgba(2,10,30,.45);
+  --r:22px;
 }
-*{box-sizing:border-box}
-html,body{min-height:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
 body{
-  margin:0;
-  color:var(--text);
-  font-family:Manrope,ui-sans-serif,system-ui,-apple-system,sans-serif;
-  font-size:16px;
-  line-height:1.5;
+  font-family:Manrope,system-ui,-apple-system,sans-serif;color:var(--text);overflow-x:hidden;
   background:
-    radial-gradient(1100px 600px at 12% -5%,rgba(59,130,246,.30),transparent 60%),
-    radial-gradient(900px 620px at 92% 8%,rgba(139,92,246,.26),transparent 62%),
-    radial-gradient(800px 600px at 60% 110%,rgba(20,184,166,.18),transparent 60%),
-    linear-gradient(180deg,var(--bg-2),var(--bg) 55%);
+    radial-gradient(900px 600px at 10% -5%,rgba(59,130,246,.22),transparent 60%),
+    radial-gradient(800px 600px at 95% 8%,rgba(139,92,246,.20),transparent 60%),
+    radial-gradient(700px 500px at 50% 110%,rgba(20,184,166,.14),transparent 60%),
+    linear-gradient(160deg,#0a1228 0%,#0d1a3a 55%,#0a1430 100%);
   background-attachment:fixed;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
 }
-/* laboratory grid + drifting capsule particles */
-body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:
-    linear-gradient(transparent 63px,rgba(160,200,255,.05) 64px),
-    linear-gradient(90deg,transparent 63px,rgba(160,200,255,.05) 64px);
-  background-size:64px 64px;
-  mask-image:linear-gradient(to bottom,#000,transparent 88%);
-}
-body::after{
-  content:"";position:fixed;inset:-20% -10%;pointer-events:none;z-index:0;opacity:.5;
-  background-image:
-    radial-gradient(circle,rgba(34,211,238,.55) 0 1.6px,transparent 2.4px),
-    radial-gradient(circle,rgba(139,92,246,.45) 0 1.4px,transparent 2.2px),
-    radial-gradient(circle,rgba(255,255,255,.28) 0 1.2px,transparent 2px);
-  background-size:280px 240px,340px 300px,220px 320px;
-  animation:drift 46s linear infinite;
-}
-@keyframes drift{to{transform:translate3d(-40px,-70px,0)}}
-.app{position:relative;z-index:1;max-width:1180px;margin:auto;padding:24px 16px 96px}
-@media(min-width:768px){.app{padding:36px 28px 72px}}
+.grid-bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(130,190,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(130,190,255,.055) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:linear-gradient(#000,transparent 88%)}
+.caps{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.caps i{position:absolute;display:block;width:16px;height:34px;border-radius:999px;opacity:.16;
+  background:linear-gradient(180deg,var(--cyan) 0 50%,var(--violet) 50% 100%);filter:blur(.4px);
+  animation:drift linear infinite}
+@keyframes drift{from{transform:translate3d(0,110vh,0) rotate(0)}to{transform:translate3d(28px,-18vh,0) rotate(220deg)}}
+@media (prefers-reduced-motion:reduce){.caps{display:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-h1,h2,h3,.logo,.num,.roomcode,.timer-num{font-family:Sora,Manrope,sans-serif;letter-spacing:-.02em}
-h2{font-size:clamp(20px,3.4vw,28px);margin:.2em 0}
-h3{font-size:17px;margin:0 0 10px}
-p{margin:.5em 0}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:none;box-shadow:var(--ring);border-radius:12px}
-hr{border:0;border-top:1px solid var(--line);margin:18px 0}
-
-.logo{font-size:clamp(34px,8vw,62px);font-weight:800;line-height:1;letter-spacing:-.045em}
-.logo span{background:linear-gradient(100deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#8fd6ec;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:700}
-.small{color:var(--muted);font-size:14px}
-.tagline{font-family:Sora,sans-serif;font-size:clamp(15px,2.6vw,20px);color:#cfe0ff;font-weight:500}
-
-.shell{
-  position:relative;background:var(--surface);border:1px solid var(--line);
-  border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(120%);
-  animation:rise .45s cubic-bezier(.22,1,.36,1) both;
-}
-.shell::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(160deg,rgba(255,255,255,.08),transparent 38%)}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}
-.pad{padding:20px}
-@media(min-width:768px){.pad{padding:28px}}
-.hero{text-align:center;padding:40px 20px}
-@media(min-width:768px){.hero{padding:64px 40px}}
-
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:26px 0}
-@media(min-width:720px){.stats{grid-template-columns:repeat(4,1fr)}}
-.stat{padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);text-align:center}
-.stat b{display:block;font-family:Sora,sans-serif;font-size:20px;margin-top:4px}
-.stat .small{font-size:13px}
-
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  min-height:48px;width:100%;padding:13px 20px;border:1px solid transparent;border-radius:14px;
-  font-family:Sora,sans-serif;font-weight:700;letter-spacing:.01em;color:#04122a;
-  background:linear-gradient(100deg,var(--cyan),#5aa6ff);
-  box-shadow:0 12px 28px -12px rgba(34,211,238,.7);
-  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
-}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
-.btn:active{transform:translateY(0) scale(.99)}
-.btn.violet{background:linear-gradient(100deg,var(--violet),#5b8cff);color:#fff;box-shadow:0 12px 28px -12px rgba(139,92,246,.7)}
-.btn.teal{background:linear-gradient(100deg,var(--teal),#3ddc97);color:#03211b;box-shadow:0 12px 28px -12px rgba(20,184,166,.7)}
-.btn.attack{background:linear-gradient(100deg,var(--magenta),#a855f7);color:#fff;box-shadow:0 12px 30px -12px rgba(236,72,153,.7)}
-.btn.ghost{background:rgba(255,255,255,.05);border-color:var(--line-strong);color:var(--text);box-shadow:none}
-.btn.ghost:hover{background:rgba(255,255,255,.1)}
-.btn.sm{min-height:44px;padding:10px 14px;width:auto;font-size:14px}
+.wrap{position:relative;z-index:1;width:min(1180px,calc(100% - 22px));margin:auto;padding:16px 0 48px}
+.glass{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(120%)}
+.topnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:44px;height:44px;flex:0 0 44px;border-radius:15px;display:grid;place-items:center;font-size:21px;
+  background:linear-gradient(140deg,var(--cyan),var(--violet));box-shadow:0 10px 30px rgba(34,211,238,.28)}
+.brand strong{font:700 18px/1 Sora;letter-spacing:.01em;display:block}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-top:4px}
+.screen{padding:22px}
+.hero{position:relative;overflow:hidden;padding:clamp(24px,5.5vw,58px);display:flex;flex-direction:column;justify-content:center}
+.hero:before{content:'';position:absolute;width:520px;height:520px;right:-180px;top:-220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,.28),transparent 66%)}
+.eyebrow{font:800 11px/1.5 Manrope;letter-spacing:.18em;text-transform:uppercase;color:#7fe4f5}
+.hero h1{font:800 clamp(42px,8.5vw,82px)/.95 Sora;letter-spacing:-.045em;margin:14px 0 10px;
+  background:linear-gradient(95deg,#fff,#cfe4ff 45%,#6fe7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{font:700 clamp(15px,3.6vw,21px)/1.4 Sora;color:#cfe1fb;margin:0 0 12px;letter-spacing:-.01em}
+.hero p{max-width:680px;color:var(--muted);font-size:15.5px;line-height:1.7;margin:0 0 20px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.pill{border:1px solid var(--line);background:var(--surface2);color:#d7e6fb;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:10px}
+.input{width:100%;height:52px;border-radius:15px;border:1px solid var(--line2);background:rgba(8,18,40,.7);color:#fff;padding:0 16px;outline:none;font:600 15.5px Manrope}
+.input::placeholder{color:#7f93b4}
+.input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.16)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:15px;min-height:52px;padding:0 20px;width:100%;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04162e;font:800 14px Manrope;letter-spacing:.04em;cursor:pointer;
+  box-shadow:0 14px 30px rgba(34,211,238,.22);transition:transform .16s,filter .16s,box-shadow .16s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.btn.alt{background:var(--surface2);color:#e9f3ff;border:1px solid var(--line2);box-shadow:none}
+.btn.ghost{min-height:42px;width:auto;padding:0 14px;background:var(--surface2);border:1px solid var(--line2);color:#dbe9fb;box-shadow:none;font-size:12px}
+.btn.green{background:linear-gradient(135deg,#2dd4bf,#14b8a6);color:#04231e;box-shadow:0 14px 30px rgba(20,184,166,.22)}
+.btn.pink{background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff;box-shadow:0 14px 30px rgba(236,72,153,.24)}
 .btn:disabled{opacity:.42;cursor:not-allowed;transform:none;filter:none}
-
-.form{display:grid;gap:12px;max-width:440px;margin:26px auto 0;text-align:left}
-.label{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;display:block}
-.input{
-  width:100%;min-height:50px;background:rgba(7,16,38,.75);border:1px solid var(--line-strong);
-  border-radius:14px;padding:14px 16px;outline:none;transition:border-color .15s,box-shadow .15s;
-}
-.input::placeholder{color:#7f93b8}
-.input:focus{border-color:var(--cyan);box-shadow:var(--ring)}
-.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;letter-spacing:.2em;margin:4px 0}
-.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.split{display:grid;gap:12px}
-@media(min-width:620px){.split{grid-template-columns:1fr 1fr}}
-.grid3{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
-.linkrow{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:22px}
-.link{
-  min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;
-  border:1px solid var(--line);background:rgba(255,255,255,.04);color:#c6d8f8;font-size:14px;font-weight:600;
-}
-.link:hover{background:rgba(255,255,255,.09)}
-
-.topbar{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
-@media(min-width:720px){.topbar{flex-direction:row;justify-content:space-between;align-items:center}}
-.roomcode{
-  display:inline-flex;align-items:center;gap:2px;font-size:clamp(24px,7vw,32px);font-weight:800;letter-spacing:.28em;
-  padding:12px 10px 12px 18px;border-radius:16px;background:rgba(7,16,38,.8);border:1px solid var(--line-strong);
-  box-shadow:inset 0 0 26px rgba(34,211,238,.13);
-}
-.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;
-  background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);color:#a8e9f8}
-.chip.warn{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.34);color:#ffd894}
-.chip.muted{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--muted)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(20,184,166,.2)}
-.dot.off{background:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.2)}
-
-.players{display:grid;gap:12px;grid-template-columns:1fr}
-@media(min-width:560px){.players{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}}
-.player{background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:15px;animation:rise .4s both}
-.player.me{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 1px rgba(34,211,238,.18),0 0 34px -18px rgba(34,211,238,.8)}
-.phead{display:flex;align-items:center;gap:11px}
-.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;
-  font-family:Sora,sans-serif;font-weight:800;font-size:18px;color:#fff;
-  background:linear-gradient(140deg,var(--violet),var(--cyan))}
-.metric{display:flex;gap:14px;margin-top:12px;font-size:14px;color:#dbe6fb}
-.metric b{font-family:Sora,sans-serif}
-.hp{height:9px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:9px}
-.hp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),#7ff0c0);transition:width .5s cubic-bezier(.22,1,.36,1)}
-.hp i.low{background:linear-gradient(90deg,var(--amber),#ffd166)}
-.player.hit{animation:hit .5s ease}
-@keyframes hit{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}60%{transform:translateX(5px)}}
-
-.layout{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:1000px){.layout{grid-template-columns:minmax(0,1fr) 320px;align-items:start}}
-.badge{display:inline-flex;padding:8px 13px;border-radius:999px;background:rgba(139,92,246,.18);
-  border:1px solid rgba(139,92,246,.4);color:#ddcbff;font-size:12.5px;font-weight:700;letter-spacing:.04em}
-.qtop{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.question h2{font-size:clamp(22px,4.6vw,36px);line-height:1.22;margin:18px 0 4px;font-weight:700}
-
-.timer{position:relative;width:78px;height:78px;flex:0 0 78px;border-radius:50%;display:grid;place-items:center;
-  background:conic-gradient(var(--tc,var(--cyan)) var(--deg,360deg),rgba(255,255,255,.08) 0);
-  transition:background .9s linear}
-.timer::after{content:"";position:absolute;inset:7px;border-radius:50%;background:rgba(9,19,43,.96)}
-.timer-num{position:relative;z-index:1;font-size:27px;font-weight:800}
-.timer.warn{--tc:var(--amber)}
-.timer.crit{--tc:var(--magenta);animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.05)}}
-@media(min-width:768px){.timer{width:104px;height:104px;flex-basis:104px}.timer-num{font-size:36px}}
-
-.answers{display:grid;gap:11px;margin-top:22px}
-.answer{
-  display:flex;align-items:center;gap:13px;min-height:60px;width:100%;text-align:left;padding:15px 16px;
-  background:rgba(12,25,52,.85);border:1px solid var(--line-strong);border-radius:16px;
-  font-weight:600;font-size:16px;transition:transform .15s,border-color .15s,background .15s;
-}
-.answer .key{flex:0 0 32px;height:32px;border-radius:10px;display:grid;place-items:center;font-family:Sora,sans-serif;
-  font-weight:700;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:14px}
-.answer:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(34,211,238,.6);background:rgba(18,38,74,.9)}
-.answer:disabled{opacity:.65;cursor:default}
-.answer.picked{border-color:var(--cyan);background:rgba(34,211,238,.14);opacity:1}
-
-.combo{margin-top:18px;padding:14px;border-radius:16px;display:flex;align-items:center;gap:12px;
-  background:linear-gradient(100deg,rgba(139,92,246,.16),rgba(34,211,238,.1));border:1px solid var(--line-strong);font-size:14.5px}
-.combo.ready{border-color:rgba(236,72,153,.5);box-shadow:0 0 30px -14px rgba(236,72,153,.9);animation:glow 2s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 38px -10px rgba(236,72,153,.85)}}
-.pips{display:flex;gap:5px}
-.pip{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.14)}
-.pip.on{background:linear-gradient(140deg,var(--cyan),var(--violet))}
-
-.rank{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border-radius:13px;
-  background:rgba(8,18,42,.8);border:1px solid var(--line);margin:8px 0;font-size:14.5px;transition:transform .35s}
-.rank.first{border-color:rgba(245,158,11,.4)}
-.rank b{font-weight:700}
-
-.modal{position:fixed;inset:0;background:rgba(6,12,30,.72);display:grid;place-items:end center;padding:0;z-index:40;
-  backdrop-filter:blur(10px);animation:fade .2s both}
-@media(min-width:640px){.modal{place-items:center;padding:24px}}
-@keyframes fade{from{opacity:0}}
-  background:linear-gradient(180deg,rgba(21,38,74,.98),rgba(10,21,46,.98));
-  border:1px solid var(--line-strong);border-radius:24px 24px 0 0;padding:22px;box-shadow:var(--shadow);
-  animation:up .28s cubic-bezier(.22,1,.36,1) both}
-@media(min-width:640px){.modalbox{border-radius:24px;padding:28px}}
-@keyframes up{from{transform:translateY(24px);opacity:0}}
-.modalhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:6px}
-.rule{display:flex;gap:13px;margin:15px 0}
-.num{flex:0 0 34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:14px;
+.actions{display:grid;grid-template-columns:1.15fr .85fr;gap:10px;margin-top:10px}
+.features{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+.feature{border:1px solid var(--line);background:var(--surface2);border-radius:18px;padding:16px;line-height:1.5}
+.feature b{display:block;margin:6px 0 3px;font:700 13.5px Sora}
+.feature small{color:var(--muted);font-size:12.5px}
+.err{color:#ffb0bc;min-height:20px;margin-top:10px;font-size:12.5px;font-weight:600}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.roomcode{font:800 34px/1 Sora;letter-spacing:.16em;margin:8px 0 6px;
+  background:linear-gradient(95deg,#8ce9ff,#b79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:12.5px;line-height:1.5}
+.status{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--surface2);border-radius:999px;padding:10px 13px;color:#d6e6fa;font-size:12.5px;font-weight:600;min-height:44px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal)}
+.lobby-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px;margin-top:16px}
+.panel{background:var(--surface2);border:1px solid var(--line);border-radius:20px;padding:18px}
+.panel h3{font:700 17px Sora;margin:0 0 12px}
+.players{display:grid;gap:9px}
+.player{border:1px solid var(--line);background:rgba(12,24,52,.6);border-radius:16px;padding:13px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.avatar{width:38px;height:38px;flex:0 0 38px;border-radius:13px;display:grid;place-items:center;font:800 15px Sora;
   background:linear-gradient(140deg,var(--blue),var(--violet))}
-.target{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;
-  background:rgba(8,18,42,.8);border:1px solid var(--line);border-radius:16px;margin:10px 0}
-
-.winner{text-align:center;padding:38px 20px}
-@media(min-width:768px){.winner{padding:56px 32px}}
-.trophy{font-size:64px;animation:float 2.4s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-9px)}}
-.winner h1{font-size:clamp(30px,6.4vw,58px);margin:10px 0 4px;font-family:Sora,sans-serif;font-weight:800;
-  background:linear-gradient(100deg,#ffd166,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
-.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end;max-width:560px;margin:26px auto}
-.step{background:var(--surface-2);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:14px 8px;text-align:center}
-.step .avatar{margin:0 auto 8px}
-.step.p1{border-color:rgba(245,158,11,.45);padding-bottom:40px}
-.step.p2{padding-bottom:26px}
-.step.p3{padding-bottom:16px}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.7;
-  background-image:
-    radial-gradient(circle,#ffd166 0 3px,transparent 4px),
-    radial-gradient(circle,var(--cyan) 0 3px,transparent 4px),
-    radial-gradient(circle,var(--violet) 0 3px,transparent 4px);
-  background-size:130px 170px,170px 140px,190px 200px;animation:fall 3.4s linear infinite}
-@keyframes fall{to{transform:translateY(190px)}}
-
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;
-  display:flex;align-items:center;gap:10px;max-width:min(92vw,520px);padding:13px 18px;border-radius:16px;font-weight:600;
-  background:linear-gradient(140deg,rgba(24,44,84,.97),rgba(11,23,50,.97));border:1px solid var(--line-strong);
-  border-left:4px solid var(--cyan);box-shadow:var(--shadow);transition:opacity .22s ease,transform .22s ease}
+.pname{font:700 14.5px Sora}
+.votegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.vote{position:relative;border:1px solid var(--line2);background:rgba(12,24,52,.6);border-radius:16px;padding:14px 10px;text-align:center;color:#dcecff;cursor:pointer;min-height:76px;transition:.16s}
+.vote:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.vote.active{border-color:var(--cyan);background:rgba(34,211,238,.1);box-shadow:0 0 0 2px rgba(34,211,238,.18)}
+.vote strong{display:block;font:800 22px Sora}
+.vote small{color:var(--muted);font-size:11.5px}
+.vote .count{position:absolute;right:7px;top:7px;border-radius:999px;background:rgba(34,211,238,.18);color:#a9eaff;font-size:10.5px;font-weight:800;padding:3px 7px}
+.gamegrid{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:12px}
+.question{padding:24px}
+.roundrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.round{font:800 11.5px Manrope;letter-spacing:.14em;text-transform:uppercase;color:#bdd3ee}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{border:1px solid var(--line2);color:#8ee8ff;background:rgba(34,211,238,.08);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;text-transform:capitalize}
+.tag.hard{color:#ffc7dd;border-color:rgba(236,72,153,.4);background:rgba(236,72,153,.1)}
+.tag.moderate{color:#ffe0a3;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.1)}
+.tag.star{color:#ffe9a8;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12)}
+.timer{position:relative;width:74px;height:74px;flex:0 0 74px;border-radius:50%;display:grid;place-items:center;font:800 19px Sora;
+  background:conic-gradient(var(--cyan) calc(var(--p,1)*360deg),rgba(120,160,230,.16) 0);transition:background .6s linear}
+.timer:after{content:'';position:absolute;inset:5px;border-radius:50%;background:#0c1b3c;border:1px solid var(--line)}
+.timer span{position:relative;z-index:1}
+.timer.warn{background:conic-gradient(var(--amber) calc(var(--p,1)*360deg),rgba(120,160,230,.16) 0);color:#ffdb96}
+.timer.hot{background:conic-gradient(var(--magenta) calc(var(--p,1)*360deg),rgba(120,160,230,.16) 0);color:#ffc0dd;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.question h1{font:700 clamp(22px,4.2vw,36px)/1.25 Sora;margin:22px 0 20px;letter-spacing:-.02em}
+.answers{display:grid;gap:10px}
+.answer{display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--line2);background:rgba(14,28,58,.66);
+  color:#f2f8ff;border-radius:16px;padding:14px 15px;min-height:60px;font:600 15px/1.4 Manrope;cursor:pointer;transition:.15s}
+.answer:hover:enabled{border-color:var(--cyan);background:rgba(34,211,238,.09);transform:translateY(-1px)}
+.answer:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.answer.selected{border-color:var(--cyan);background:rgba(34,211,238,.14);box-shadow:0 0 0 2px rgba(34,211,238,.18)}
+.answer.correct{border-color:var(--teal);background:rgba(20,184,166,.16)}
+.answer.wrong{border-color:var(--magenta);background:rgba(236,72,153,.14)}
+.answer:disabled{cursor:default}
+.letter{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;font:800 14px Sora;
+  background:rgba(59,130,246,.22);color:#9eeaff}
+.side{display:grid;gap:12px;align-content:start}
+.leader,.power{padding:17px}
+.leader h3,.power h3{font:700 16px Sora;margin:0 0 12px}
+.leaderrow{display:grid;grid-template-columns:28px 1fr auto;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.leaderrow:last-child{border-bottom:0}
+.ranknum{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:rgba(59,130,246,.2);color:#9feaff;font:800 11.5px Sora}
+.points{font:800 16px Sora;color:#8fe7ff}
+.mini{font-size:11.5px;color:var(--muted);margin-top:3px}
+.hpbar{height:5px;border-radius:999px;background:rgba(120,160,230,.16);overflow:hidden;margin-top:7px}
+.hpbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));transition:width .4s}
+.powercards{display:grid;gap:8px}
+.powercard{border:1px solid var(--line);background:rgba(12,24,52,.6);border-radius:14px;padding:12px}
+.powercard b{font:700 13.5px Sora}
+.powercard button{margin-top:9px;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--surface2);color:#e6f3ff;font:800 12.5px Manrope;letter-spacing:.03em;cursor:pointer}
+.powercard button.ready{border-color:rgba(20,184,166,.5);background:rgba(20,184,166,.16);color:#c6fff3}
+.powercard button:disabled{opacity:.42;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,24px);opacity:0;pointer-events:none;z-index:40;
+  background:rgba(10,22,48,.95);border:1px solid var(--line2);color:#f1f8ff;border-radius:15px;padding:13px 17px;
+  box-shadow:0 18px 44px rgba(2,10,30,.5);backdrop-filter:blur(12px);font:700 13.5px Manrope;transition:.22s;max-width:min(440px,calc(100% - 28px));text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.toast.good{border-left-color:var(--teal)}
-.toast.bad{border-left-color:var(--amber)}
-.toast.hot{border-left-color:var(--magenta)}
-.sticky{position:sticky;bottom:12px;z-index:20}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.results{padding:28px;max-width:860px;margin:0 auto}
+.resultbig{font:800 clamp(28px,6.5vw,54px)/1.05 Sora;margin:10px 0 14px;letter-spacing:-.03em;
+  background:linear-gradient(95deg,#c9efff,#b79bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.answerReveal{border:1px solid rgba(20,184,166,.32);background:rgba(20,184,166,.1);border-radius:18px;padding:16px;margin:18px 0}
+.answerReveal .big{font:700 18px/1.35 Sora;margin-top:6px}
+.standings{display:grid;gap:8px;margin:18px 0}
+.rankcard{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface2);border-radius:16px;padding:13px}
+.rankcard.me{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(34,211,238,.24)}
+.medal{font-size:20px;text-align:center}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,12,30,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;animation:fade .2s ease}
+.modalbox{width:min(620px,100%);max-height:88vh;overflow:auto;padding:24px;border-radius:24px;background:linear-gradient(160deg,rgba(20,38,74,.96),rgba(12,24,52,.96));border:1px solid var(--line2);box-shadow:0 30px 90px rgba(2,10,30,.6)}
+.modalbox h2{font:700 26px Sora;margin:8px 0 6px;letter-spacing:-.02em}
+.targetgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:18px 0}
+.target{border:1px solid var(--line2);background:rgba(14,28,58,.7);color:#fff;border-radius:16px;padding:14px;text-align:left;cursor:pointer;min-height:64px;transition:.15s}
+.target:hover{border-color:var(--magenta);background:rgba(236,72,153,.12)}
+.target b{font:700 14.5px Sora}
+.winner{background:radial-gradient(700px 320px at 50% -10%,rgba(139,92,246,.26),transparent 62%),var(--surface)}
+.podium{display:grid;grid-template-columns:1fr 1.14fr 1fr;align-items:end;gap:10px;margin:24px 0}
+.pod{border:1px solid var(--line2);background:var(--surface2);border-radius:18px;padding:16px;text-align:center}
+.pod.first{min-height:180px;border-color:rgba(245,158,11,.45);background:linear-gradient(170deg,rgba(245,158,11,.14),rgba(24,44,84,.6))}
+.pod .place{font:800 28px Sora;color:#ffd875}
+.pod b{font:700 15px Sora}
+.rules{display:grid;gap:10px}
+.rule{display:grid;grid-template-columns:32px 1fr;gap:11px;border:1px solid var(--line);background:rgba(12,24,52,.55);border-radius:15px;padding:13px}
+.rule i{width:30px;height:30px;border-radius:10px;background:rgba(59,130,246,.22);color:#9eeaff;display:grid;place-items:center;font-style:normal;font:800 13px Sora}
+.rule b{font:700 13.5px Sora}
+.fade{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:980px){
+  .features{grid-template-columns:repeat(2,1fr)}
+  .lobby-grid,.gamegrid{grid-template-columns:1fr}
+  .side{grid-template-columns:1fr 1fr;display:grid}
+  .podium{grid-template-columns:1fr}.pod.first{order:-1}
+}
+@media(max-width:640px){
+  .wrap{width:min(100% - 14px,1180px);padding-top:10px}
+  .screen,.question,.results,.hero{padding:17px;border-radius:20px}
+  .hero h1{font-size:44px}
+  .grid2,.actions,.features,.side,.targetgrid{grid-template-columns:1fr}
+  .roomcode{font-size:27px}
+  .question h1{font-size:23px;margin:18px 0 16px}
+  .timer{width:62px;height:62px;flex:0 0 62px;font-size:16px}
+  .answer{min-height:62px;font-size:14.5px}
+  .rankcard{grid-template-columns:34px 1fr auto}
+  .topnav{margin-bottom:10px}
+  .brand strong{font-size:16px}
+  .mark{width:40px;height:40px;flex:0 0 40px}
+}
 </style>
 </head>
 <body>
-<main class="app" id="app"></main>
-<div aria-live="polite" class="sr" id="live"></div>
+<div class="grid-bg"></div><div class="caps" id="caps" aria-hidden="true"></div>
+<main class="wrap">
+  <div class="topnav">
+    <div class="brand"><div class="mark" aria-hidden="true">⚗</div><div><strong>PHARMA CLASH</strong><small>Live pharma battle lab</small></div></div>
+    <button class="btn ghost" onclick="showRules()">RULES</button>
+  </div>
+  <div id="app"></div>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal"></div>
 <script>
-/* ============================================================
-   GAME LOGIC — protocol, scoring, timer, combo, attack, power-ups
-   are unchanged. Only rendering/markup/styling was reworked.
-   ============================================================ */
-let ws,state={},myId=null,myName='',lastPickedIndex=null,connected=false;
+/* ---- decorative capsules ---- */
+(function(){const c=document.getElementById('caps');let h='';for(let i=0;i<14;i++){const l=Math.random()*100,d=12+Math.random()*16,s=Math.random()*18;h+=`<i style="left:${l}%;animation-duration:${d}s;animation-delay:-${s}s"></i>`}c.innerHTML=h})();
+
+let ws=null,state=null,myId=localStorage.getItem('pc_me')||'',session=localStorage.getItem('pc_session')||'',room=localStorage.getItem('pc_room')||'',myName=localStorage.getItem('pc_name')||'';
 const app=document.getElementById('app');
-const send=m=>ws&&ws.readyState===1&&ws.send(JSON.stringify(m));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const x=document.getElementById('toast');x.textContent=t;x.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>x.classList.remove('show'),2400)}
+function connect(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.onopen=()=>{if(session&&room)send({type:'reconnect',session,code:room})};ws.onmessage=e=>handle(JSON.parse(e.data));ws.onclose=()=>{if(state&&state.phase!=='finished')toast('Connection lost. Reconnecting…');setTimeout(connect,1800)}}
+function send(x){if(ws&&ws.readyState===1)ws.send(JSON.stringify(x))}
+function save(){localStorage.setItem('pc_me',myId);localStorage.setItem('pc_session',session);localStorage.setItem('pc_room',room);localStorage.setItem('pc_name',myName)}
 
-function connect(){
-  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
-  ws.onopen=()=>{connected=true;paintStatus()};
-  ws.onmessage=e=>handle(JSON.parse(e.data));
-  ws.onclose=()=>{connected=false;paintStatus();toast('Connection lost. Refresh to reconnect.','bad')};
-}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function me(){return state.players?.find(p=>p.id===myId)}
-function announce(s){const l=document.getElementById('live');if(l)l.textContent=s}
-function statusChip(){return `<span class="chip ${connected?'':'warn'}" id="conn"><span class="dot ${connected?'':'off'}"></span>${connected?'Connected':'Reconnecting…'}</span>`}
-function paintStatus(){const c=document.getElementById('conn');if(c)c.outerHTML=statusChip()}
+function home(){state=null;app.innerHTML=`<section class="glass hero fade">
+<div class="eyebrow">2–8 players · live multiplayer · 500 pharma questions</div>
+<h1>PHARMA CLASH</h1>
+<p class="tagline">Think Fast. Know More. Master the Lab.</p>
+<p>A real-time pharmaceutical battle. Answer automatically selected questions in 15 seconds, build combos, unlock attacks on your rivals and finish on top of the leaderboard.</p>
+<div class="pills"><span class="pill">⚡ 15-second questions</span><span class="pill">🧪 10 / 20 / 30 rounds</span><span class="pill">🔥 Combo scoring</span><span class="pill">🎯 Rival attacks</span><span class="pill">🏆 Live leaderboard</span></div>
+<div class="grid2">
+  <label class="sr" for="name">Your player name</label><input class="input" id="name" maxlength="18" value="${esc(myName)}" placeholder="Your player name">
+  <label class="sr" for="code">6-digit room code</label><input class="input" id="code" maxlength="6" inputmode="numeric" placeholder="6-digit room code">
+</div>
+<div class="actions"><button class="btn" onclick="create()">CREATE A BATTLE</button><button class="btn alt" onclick="join()">JOIN A BATTLE</button></div>
+<div id="err" class="err" role="alert"></div>
+<div class="features">
+  <div class="feature">🧠<b>Mixed pharma</b><small>Pharmacology, pharmaceutics, chemistry, analysis, jurisprudence and more.</small></div>
+  <div class="feature">⚡<b>Speed matters</b><small>Correct answers score more the faster you lock them in.</small></div>
+  <div class="feature">💥<b>Attack</b><small>Three correct answers in a row unlock a 10 HP strike.</small></div>
+  <div class="feature">🌐<b>Own device</b><small>Everyone joins the same room from phone, tablet or desktop.</small></div>
+</div></section>`}
 
-/* ---------------- HOME ---------------- */
-function home(){
-  app.innerHTML=`<section class="shell hero">
-    <div class="eyebrow">🧪 Real-time pharmaceutical battle</div>
-    <div class="logo">PHARMA <span>CLASH</span></div>
-    <p class="tagline">Think Fast. Know More. Master the Lab.</p>
-    <p class="small">A real-time multiplayer quiz battle for pharmaceutical minds.</p>
-    <div class="stats">
-      <div class="stat">👥<b>2–8</b><span class="small">Players</span></div>
-      <div class="stat">⏱️<b>15s</b><span class="small">Per question</span></div>
-      <div class="stat">🧠<b>10/20/30</b><span class="small">Questions, voted</span></div>
-      <div class="stat">⚡<b>Attack</b><span class="small">3-answer streak</span></div>
-    </div>
-    <div class="form">
-      <div>
-        <label class="label" for="name">Your name</label>
-        <input class="input" id="name" maxlength="20" autocomplete="nickname" placeholder="e.g. Aditi">
-      </div>
-      <button class="btn" onclick="create()">CREATE A BATTLE</button>
-      <div class="divider">OR</div>
-      <div>
-        <label class="label" for="code">6-digit room code</label>
-        <input class="input" id="code" inputmode="numeric" maxlength="6" placeholder="123456" style="letter-spacing:.3em">
-      </div>
-      <button class="btn violet" onclick="join()">JOIN A BATTLE</button>
-    </div>
-    <div class="linkrow">
-      <button class="link" onclick="rules()">📖 Rules</button>
-      <button class="link" onclick="rules()">ⓘ How to play</button>
-      ${statusChip()}
-    </div>
-    <hr>
-    <div style="max-width:620px;margin:auto;text-align:left" class="small">
-      <b style="color:var(--text)">Quick rules</b>
-      <div class="grid3" style="margin-top:10px;grid-template-columns:1fr">
-        <div>• 2–8 players per room &nbsp;•&nbsp; 15 seconds per question</div>
-        <div>• Room votes on 10, 20 or 30 questions</div>
-        <div>• Faster correct answers score more &nbsp;•&nbsp; 3 correct in a row unlocks an attack</div>
-        <div>• Everyone starts at 100 HP &nbsp;•&nbsp; highest score wins</div>
-      </div>
-    </div>
-  </section>`;
-}
-function create(){myName=document.getElementById('name').value.trim()||'Player';send({type:'create',name:myName})}
-function join(){myName=document.getElementById('name').value.trim()||'Player';send({type:'join',code:document.getElementById('code').value.trim(),name:myName})}
+function create(){myName=document.getElementById('name').value.trim()||'Player';save();send({type:'create',name:myName})}
+function join(){myName=document.getElementById('name').value.trim()||'Player';const code=document.getElementById('code').value.trim();if(!/^\d{6}$/.test(code)){document.getElementById('err').textContent='Enter a valid 6-digit room code.';return}room=code;save();send({type:'join',code,name:myName})}
 
-/* ---------------- RULES ---------------- */
-function rules(){
-  const items=[
-    ['1','Players','2 to 8 players can join a room. Share the 6-digit room code.'],
-    ['2','Match length','Everyone votes for 10, 20 or 30 questions. The most-voted option wins; the host decides a tie.'],
-    ['3','Questions','Each round shows one pharma question with 4 options. Questions are picked automatically.'],
-    ['4','Scoring','Correct answers earn points. Answer faster to earn more (speed bonus).'],
-    ['5','Combos','Consecutive correct answers build a combo. A wrong answer resets it.'],
-    ['6','Attacks','A 3-answer streak unlocks an attack. Pick a rival to take 10 HP off them.'],
-    ['7','HP','Everyone starts at 100 HP. Losing HP never eliminates you.'],
-    ['8','Power-ups','Milestones unlock Double Dose, Antidote and Adrenaline. Use them at the right moment.'],
-    ['9','Winning','The highest final score wins the match.']
-  ];
-  document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="rules" role="dialog" aria-modal="true" aria-label="Rules of the game"><div class="modalbox">
-    <div class="modalhead"><div><div class="eyebrow">Pharma Clash</div><h2>Rules of the game</h2></div>
-    <button class="btn ghost sm" onclick="closeModal('rules')" aria-label="Close rules">✕</button></div>
-    ${items.map(x=>`<div class="rule"><span class="num">${x[0]}</span><div><b>${x[1]}</b><div class="small">${x[2]}</div></div></div>`).join('')}
-    <div class="small" style="margin-top:16px">🏆 Be fair. Have fun. Keep learning.</div>
-  </div></div>`);
-}
-function closeModal(id){document.getElementById(id)?.remove()}
+function playerCard(p){return `<div class="player"><div class="phead"><div style="display:flex;gap:11px;align-items:center;min-width:0"><div class="avatar">${esc(p.name.slice(0,1).toUpperCase())}</div><div style="min-width:0"><div class="pname">${esc(p.name)} ${p.id===state.hostId?'👑':''}</div><div class="sub">${p.id===myId?'You':(p.connected?'Ready':'Reconnecting…')}</div></div></div><div class="points">${p.score}</div></div>
+<div style="display:flex;justify-content:space-between;margin-top:9px" class="mini"><span>❤️ ${p.hp} HP</span><span>🔥 Combo ${p.combo}</span></div><div class="hpbar"><i style="width:${p.hp}%"></i></div></div>`}
 
-/* ---------------- LOBBY ---------------- */
-function lobby(){
-  const counts=state.questionVotes||{10:0,20:0,30:0};
-  const allVoted=state.players.length>=2&&state.players.every(p=>p.questionVote);
-  const tied=[10,20,30].filter(n=>counts[n]===Math.max(counts[10],counts[20],counts[30])&&counts[n]>0);
-  const myVote=me()?.questionVote||null;
-  app.innerHTML=`<section class="shell pad">
-    <div class="topbar">
-      <div>
-        <div class="eyebrow">Pharma Clash · Lobby</div>
-        <h2>Waiting for players…</h2>
-        <div class="small">Share this room code so friends can join</div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
-        <div class="roomcode" aria-label="Room code ${state.room}">${state.room}</div>
-        ${statusChip()}
-      </div>
-    </div>
+function lobby(){const allVoted=state.players.every(p=>state.voteByPlayer?.[p.id]);const myVote=state.voteByPlayer?.[myId];
+app.innerHTML=`<section class="glass screen fade">
+<div class="topbar"><div><div class="eyebrow">Battle lobby</div><div class="roomcode">${esc(room)}</div><div class="sub">Share this 6-digit code with your rivals</div></div>
+<div style="display:flex;gap:8px;align-items:center"><span class="status"><i class="dot"></i>${state.players.length}/8</span><button class="btn ghost" onclick="copyRoom()">COPY CODE</button></div></div>
+<div class="lobby-grid">
+<div class="panel"><h3>Players</h3><div class="players">${state.players.map(playerCard).join('')}</div></div>
+<div class="panel"><h3>Choose match length</h3><div class="sub">Everyone votes. Most votes wins. A tie is decided by the host.</div>
+<div class="votegrid">${[10,20,30].map(n=>`<button class="vote ${Number(myVote)===n?'active':''}" onclick="vote(${n})"><span class="count">${state.votes?.[n]||0}</span><strong>${n}</strong><small>questions</small></button>`).join('')}</div>
+${state.phase==='voteTie'?`<div class="sub" style="margin:10px 0">Tie detected — the host picks:</div><div class="votegrid">${state.tieOptions.map(n=>`<button class="vote active" onclick="tieVote(${n})"><strong>${n}</strong><small>choose</small></button>`).join('')}</div>`:''}
+<div style="margin-top:14px">${state.hostId===myId
+  ?`<button class="btn green" ${state.players.length<2?'disabled':''} onclick="start()">${state.phase==='voteTie'?'WAITING FOR YOUR CHOICE':'START BATTLE'}</button>`
+  :`<div class="status">${allVoted?'Waiting for the host…':'Vote for 10, 20 or 30 questions.'}</div>`}</div></div></div>
+<div class="panel" style="margin-top:12px"><h3>How the battle works</h3><div class="rules">
+<div class="rule"><i>1</i><div><b>Answer</b><div class="sub">15 seconds per question. Questions are selected automatically.</div></div></div>
+<div class="rule"><i>2</i><div><b>Score</b><div class="sub">Fast correct answers earn more. Wrong answers give 0 and reset your combo.</div></div></div>
+<div class="rule"><i>3</i><div><b>Attack</b><div class="sub">3 correct in a row unlocks a 10 HP attack. Nobody is eliminated.</div></div></div>
+<div class="rule"><i>4</i><div><b>Win</b><div class="sub">Highest total score after the chosen number of questions wins.</div></div></div>
+</div></div></section>`}
 
-    <div class="players">${state.players.map(p=>playerCard(p)).join('')}</div>
-    <div class="small" style="margin-top:10px">${state.players.length} of 8 players · 👑 marks the host</div>
+function vote(n){send({type:'vote',length:n})}
+function tieVote(n){send({type:'tieVote',length:n})}
+function start(){send({type:'start'})}
+function copyRoom(){navigator.clipboard?.writeText(room);toast('Room code copied')}
 
-    <div class="shell pad" style="margin-top:18px;animation:none">
-      <div class="eyebrow">Match length</div>
-      <h3 style="margin:8px 0 4px">How many questions should we play?</h3>
-      <div class="small" style="margin-bottom:14px">Everyone votes. The option with the most votes wins.</div>
-      <div class="grid3">
-        ${[10,20,30].map(n=>`<button class="btn ${myVote===n?'':'ghost'}" style="flex-direction:column;gap:2px;min-height:82px" aria-pressed="${myVote===n}" onclick="voteQuestions(${n})">
-          <span style="font-size:24px">${n}</span>
-          <span style="font-size:12px;font-weight:600;opacity:.85">${counts[n]} vote${counts[n]===1?'':'s'}</span>
-        </button>`).join('')}
-      </div>
-      <div class="small" style="margin-top:12px">${myVote?`Your vote: <b style="color:var(--text)">${myVote} questions</b>`:'Choose 10, 20 or 30 questions.'}</div>
-    </div>
+function timerMarkup(t){const p=Math.max(0,Math.min(1,t/15));const cls=t<=4?'hot':(t<=8?'warn':'');return `<div class="timer ${cls}" id="timer" style="--p:${p}" role="timer" aria-label="${t} seconds left"><span>0:${String(Math.max(0,t)).padStart(2,'0')}</span></div>`}
 
-    <div class="sticky" style="margin-top:18px">${state.hostId===myId?
-      `<button class="btn teal" ${state.players.length<2||!allVoted?'disabled':''} onclick="startBattle()">▶ START BATTLE</button>
-       ${allVoted&&tied.length>1?`<div class="shell pad" style="margin-top:10px;animation:none"><div class="small" style="margin-bottom:8px">Tie vote — as host, choose one:</div><div class="grid3">${tied.map(n=>`<button class="btn ghost" onclick="resolveTie(${n})">${n}</button>`).join('')}</div></div>`:''}
-       ${state.players.length<2?'<div class="small" style="margin-top:8px">Waiting for at least one more player…</div>':(!allVoted?'<div class="small" style="margin-top:8px">Everyone must vote before the battle can start.</div>':'')}`
-      :`<div class="chip muted" style="min-height:44px">${allVoted?'Waiting for the host to start…':'Everyone must vote before the battle can start.'}</div>`}</div>
+function game(){const q=state.question;if(!q)return;const me=state.players.find(p=>p.id===myId)||{};const sorted=[...state.players].sort((a,b)=>b.score-a.score);
+app.innerHTML=`<section class="gamegrid fade">
+<div class="glass question"><div class="roundrow"><div><div class="round">Round ${state.round+1} of ${state.total}</div>
+<div class="tags"><span class="tag">${esc(q.subject)}</span><span class="tag ${esc(q.difficulty)}">${esc(q.difficulty)}</span>${q.important?'<span class="tag star">★ high yield</span>':''}</div></div>
+${timerMarkup(state.timeLeft)}</div>
+<h1>${esc(q.question)}</h1>
+<div class="answers">${q.options.map((a,i)=>`<button class="answer" onclick="answer(${i},this)"><span class="letter">${String.fromCharCode(65+i)}</span><span>${esc(a)}</span></button>`).join('')}</div>
+<div class="sub" style="margin-top:16px">Answer quickly for a bigger score. Wrong answers reset your combo.</div></div>
+<aside class="side">
+<div class="glass leader"><h3>Live leaderboard</h3>${sorted.map((p,i)=>`<div class="leaderrow"><div class="ranknum">${i+1}</div><div style="min-width:0"><b>${esc(p.name)}</b><div class="mini">❤️ ${p.hp} · 🔥 ${p.combo}</div></div><div class="points">${p.score}</div></div>`).join('')}</div>
+<div class="glass power"><h3>Your power lab</h3><div class="powercards">${[['double','Double Dose','Next correct answer ×2'],['antidote','Antidote','Blocks the next attack'],['adrenaline','Adrenaline','Adds a speed bonus next correct']].map(x=>`<div class="powercard"><b>${x[1]}</b><div class="mini">${x[2]}</div><button class="${me.powerups?.[x[0]]?'ready':''}" ${me.powerups?.[x[0]]?'':'disabled'} onclick="usePower('${x[0]}')">${me.powerups?.[x[0]]?`USE · ${me.powerups[x[0]]}`:'NOT AVAILABLE'}</button></div>`).join('')}</div>
+<div class="mini" style="margin-top:10px">Power-ups are awarded at rounds 3, 6 and 8.</div></div>
+</aside></section>`}
 
-    <div class="linkrow"><button class="link" onclick="home()">← Home</button><button class="link" onclick="rules()">📖 Rules</button></div>
-  </section>`;
-}
-function voteQuestions(n){send({type:'questionVote',count:n})}
-function startBattle(){send({type:'start'})}
-function resolveTie(n){send({type:'resolveVote',count:n})}
+function answer(i,b){document.querySelectorAll('.answer').forEach(x=>x.disabled=true);b.classList.add('selected');send({type:'answer',index:i})}
+function usePower(p){send({type:'usePowerup',powerup:p});toast('Power-up activated')}
 
-function playerCard(p){
-  const low=p.hp<=40;
-  return `<div class="player ${p.id===myId?'me':''}" data-pid="${p.id}">
-    <div class="phead">
-      <div class="avatar" aria-hidden="true">${esc((p.name[0]||'P').toUpperCase())}</div>
-      <div style="min-width:0">
-        <b>${esc(p.name)}</b>${p.id===state.hostId?' 👑':''}
-        <div class="small">${p.id===myId?'You':'Player'}${p.answered?' · answered ✓':''}</div>
-      </div>
-    </div>
-    <div class="metric"><span><b>${p.score}</b> pts</span><span><b>${p.hp}</b> HP</span><span>🔥 <b>${p.combo}</b></span></div>
-    <div class="hp" role="img" aria-label="${p.hp} of 100 HP"><i class="${low?'low':''}" style="width:${p.hp}%"></i></div>
-  </div>`;
-}
+function results(m){const me=state.players.find(p=>p.id===myId);const canAttack=!!me?.attackReady;
+app.innerHTML=`<section class="glass results fade">
+<div class="eyebrow">Round ${m.round+1} of ${m.total||state.total} complete</div>
+<div class="resultbig">${canAttack?'💥 Attack ready':'Round results'}</div>
+<div class="answerReveal"><div class="eyebrow" style="color:#9ff0dc">Correct answer</div><div class="big">${esc(m.correctText)}</div>
+<div class="tags" style="margin-top:8px"><span class="tag">${esc(m.subject)}</span><span class="tag">${esc(m.topic)}</span><span class="tag ${esc(m.difficulty)}">${esc(m.difficulty)}</span></div>
+${m.explanation?`<div class="sub" style="margin-top:10px">${esc(m.explanation)}</div>`:''}</div>
+${canAttack?`<button class="btn pink" style="max-width:320px" onclick="openTargets()">CHOOSE A TARGET · −10 HP</button>`:''}
+<div class="standings">${[...m.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<div class="rankcard ${p.id===myId?'me':''}"><div class="medal">${['🥇','🥈','🥉'][i]||'•'}</div><div style="min-width:0"><b>${esc(p.name)}</b><div class="mini">❤️ ${p.hp} HP · 🔥 ${p.combo} combo</div></div><div class="points">${p.score}</div></div>`).join('')}</div>
+<div class="sub">Next round starts automatically.</div></section>`}
 
-/* ---------------- GAMEPLAY ---------------- */
-function game(){
-  const q=state.question;if(!q)return;
-  const p=me()||{};
-  lastPickedIndex=null;
-  app.innerHTML=`<section>
-    <div class="topbar">
-      <div>
-        <div class="logo" style="font-size:26px">PHARMA <span>CLASH</span></div>
-        <div class="small">Round ${state.round+1} of ${state.questionCount||10} · 15 seconds per question</div>
-      </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        ${statusChip()}
-        <button class="btn ghost sm" onclick="home()">Leave</button>
-      </div>
-    </div>
+function openTargets(){const targets=state.players.filter(p=>p.id!==myId);
+document.getElementById('modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Choose a rival"><div class="modalbox fade"><div class="eyebrow">Attack unlocked</div><h2>Choose a rival</h2><div class="sub">Deal 10 HP damage. An Antidote can block it.</div>
+<div class="targetgrid">${targets.map(p=>`<button class="target" onclick="attack('${p.id}')"><b>${esc(p.name)}</b><div class="mini">❤️ ${p.hp} HP · ${p.score} pts</div></button>`).join('')}</div>
+<button class="btn alt" onclick="closeModal()">CANCEL</button></div></div>`}
+function closeModal(){document.getElementById('modal').innerHTML=''}
+function attack(id){send({type:'attack',target:id});closeModal()}
 
-    <div class="shell pad" style="margin-bottom:16px;animation:none">
-      <div class="metric" style="margin:0;flex-wrap:wrap;gap:18px">
-        <span>🏆 <b>${p.score||0}</b> pts</span><span>❤️ <b>${p.hp||100}</b> HP</span><span>🔥 <b>${p.combo||0}</b> combo</span>
-      </div>
-      <div class="hp"><i class="${(p.hp||100)<=40?'low':''}" style="width:${p.hp||100}%"></i></div>
-    </div>
+function finished(players){const ps=[...players].sort((a,b)=>b.score-a.score);
+app.innerHTML=`<section class="glass results winner fade">
+<div class="eyebrow">Battle complete · ${state.matchLength||ps.length} questions</div>
+<div class="resultbig">🏆 ${esc(ps[0]?.name||'Winner')}</div>
+<div class="sub">Congratulations — final standings</div>
+<div class="podium">${ps.slice(0,3).map((p,i)=>`<div class="pod ${i===0?'first':''}"><div class="place">${i+1}</div><b>${esc(p.name)}</b><div class="points" style="font-size:24px;margin-top:8px">${p.score}</div><div class="mini">❤️ ${p.hp} HP</div></div>`).join('')}</div>
+<div class="standings">${ps.slice(3).map((p,i)=>`<div class="rankcard ${p.id===myId?'me':''}"><div class="medal">${i+4}</div><div><b>${esc(p.name)}</b><div class="mini">❤️ ${p.hp} HP</div></div><div class="points">${p.score}</div></div>`).join('')}</div>
+<div class="actions">${state.hostId===myId?`<button class="btn green" onclick="send({type:'again'})">PLAY AGAIN · ${state.matchLength}</button>`:''}<button class="btn alt" onclick="home()">RETURN HOME</button></div></section>`}
 
-    <div class="layout">
-      <div class="shell pad question">
-        <div class="qtop">
-          <span class="badge">${esc(q.cat)}</span>
-          <div class="timer" id="timer" role="timer" aria-label="Seconds remaining"><span class="timer-num" id="timerNum">${state.time}</span></div>
-        </div>
-        <h2>${esc(q.q)}</h2>
-        <div class="answers">${q.a.map((a,i)=>`<button class="answer" onclick="answer(${i},this)"><span class="key">${String.fromCharCode(65+i)}</span><span>${esc(a)}</span></button>`).join('')}</div>
-        <div id="comboBox">${comboBox()}</div>
-        <div style="margin-top:16px"><div class="small" style="margin-bottom:8px">Power-ups</div><div id="powerups">${powerupRow()}</div></div>
-      </div>
+function showRules(){document.getElementById('modal').innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="Rules"><div class="modalbox fade"><div class="eyebrow">Pharma Clash</div><h2>Rules of the battle</h2><div class="rules">
+<div class="rule"><i>1</i><div><b>Players</b><div class="sub">2–8 players join one room with a 6-digit code.</div></div></div>
+<div class="rule"><i>2</i><div><b>Match length</b><div class="sub">Players vote for 10, 20 or 30 questions. Most votes wins; the host breaks a tie.</div></div></div>
+<div class="rule"><i>3</i><div><b>Questions</b><div class="sub">Questions are selected automatically from the 500-question pharma bank. Options are shuffled every match.</div></div></div>
+<div class="rule"><i>4</i><div><b>Scoring</b><div class="sub">Correct answers score based on speed. Wrong answers score 0 and reset your combo.</div></div></div>
+<div class="rule"><i>5</i><div><b>Attack</b><div class="sub">3 consecutive correct answers unlock a 10 HP attack. Players are never eliminated.</div></div></div>
+<div class="rule"><i>6</i><div><b>Power-ups</b><div class="sub">Double Dose, Antidote and Adrenaline can be activated when available.</div></div></div>
+<div class="rule"><i>7</i><div><b>Winner</b><div class="sub">Highest score after the selected number of questions wins.</div></div></div>
+</div><button class="btn" style="margin-top:14px" onclick="closeModal()">GOT IT</button></div></div>`}
 
-      <aside class="shell pad">
-        <h3>Live leaderboard</h3>
-        <div id="board">${boardRows()}</div>
-      </aside>
-    </div>
-  </section>`;
-  updateTimer(state.time);
-}
-function comboBox(){
-  const c=me()?.combo||0,ready=c>=3;
-  return `<div class="combo ${ready?'ready':''}">
-    <div class="pips" aria-hidden="true">${[0,1,2].map(i=>`<span class="pip ${c%3>i||ready?'on':''}"></span>`).join('')}</div>
-    <div><b>Combo ${c}</b> · ${ready?'ATTACK READY — strike after this round!':(c===2?'1 more correct answer unlocks an ATTACK.':'Build a 3-answer streak to unlock an ATTACK.')}</div>
-  </div>`;
-}
-function powerupRow(){
-  const p=me()||{},list=p.powerups||[];
-  const labels={double:'💉 Double Dose',shield:'🛡️ Antidote',adrenaline:'⚡ Adrenaline'};
-  if(!list.length)return '<span class="small">None yet — milestones unlock them.</span>';
-  return `<div style="display:flex;flex-wrap:wrap;gap:8px">${list.map(x=>`<button class="btn ghost sm" onclick="usePower('${x}')">${labels[x]||x}</button>`).join('')}</div>`;
-}
-function boardRows(){
-  return [...(state.players||[])].sort((a,b)=>b.score-a.score).map((p,i)=>
-    `<div class="rank ${i===0?'first':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} <b>${esc(p.name)}</b>${p.id===myId?' <span class="small">(you)</span>':''}</span><span><b>${p.score}</b></span></div>`
-  ).join('');
-}
-function updateTimer(t){
-  const el=document.getElementById('timer'),n=document.getElementById('timerNum');
-  if(!el||!n)return;
-  n.textContent=t;
-  el.style.setProperty('--deg',Math.max(0,Math.min(15,t))/15*360+'deg');
-  el.classList.toggle('warn',t<=8&&t>4);
-  el.classList.toggle('crit',t<=4);
-}
-function answer(i,el){
-  document.querySelectorAll('.answer').forEach(x=>x.disabled=true);
-  el.classList.add('picked');lastPickedIndex=i;
-  send({type:'answer',index:i});
-}
-function usePower(power){send({type:'powerup',power})}
-
-/* ---------------- ROUND RESULTS ---------------- */
-function results(m){
-  state.players=m.players;
-  const ready=(me()?.combo||0)>=3;
-  app.innerHTML=`<section class="shell pad">
-    <div class="topbar">
-      <div><div class="eyebrow">Round ${m.round+1} results</div><h2>Answer revealed</h2>
-      <div class="small">Correct option: <b style="color:var(--text)">${String.fromCharCode(65+m.correct)}</b>${lastPickedIndex!=null?` · you chose ${String.fromCharCode(65+lastPickedIndex)} ${lastPickedIndex===m.correct?'✓ correct':'✕ incorrect'}`:''}</div></div>
-      <span class="chip ${lastPickedIndex===m.correct?'':'warn'}">${lastPickedIndex==null?'No answer':(lastPickedIndex===m.correct?'✓ Correct':'✕ Incorrect')}</span>
-    </div>
-    ${ready?`<div class="sticky" style="margin-bottom:16px"><button class="btn attack" onclick="attackModal()">💥 ATTACK READY — choose a rival</button></div>`:''}
-    <div class="players">${m.players.map(p=>playerCard(p)).join('')}</div>
-    <div class="small" style="margin-top:18px">Next round begins automatically…</div>
-  </section>`;
-  announce(lastPickedIndex===m.correct?'Correct answer':'Round results ready');
-}
-function attackModal(){
-  const targets=state.players.filter(p=>p.id!==myId);
-  document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="attack" role="dialog" aria-modal="true" aria-label="Choose a player to attack"><div class="modalbox">
-    <div class="modalhead"><div><div class="eyebrow">🔥 3-combo unlocked</div><h2 style="color:#ffa8d0">Attack ready</h2>
-    <div class="small">Pick a player to reduce their HP by 10.</div></div>
-    <button class="btn ghost sm" onclick="closeModal('attack')" aria-label="Close">✕</button></div>
-    ${targets.map(p=>`<div class="target">
-      <span style="display:flex;align-items:center;gap:11px"><span class="avatar" aria-hidden="true">${esc((p.name[0]||'P').toUpperCase())}</span>
-      <span><b>${esc(p.name)}</b><br><span class="small">❤️ ${p.hp} HP</span></span></span>
-      <button class="btn attack sm" onclick="attack('${p.id}')">ATTACK −10 HP</button></div>`).join('')}
-    <div class="small">Your combo resets after the attack.</div>
-  </div></div>`);
-}
-function attack(id){send({type:'attack',target:id});closeModal('attack')}
-
-/* ---------------- MATCH COMPLETE ---------------- */
-function finished(players){
-  const sorted=[...players].sort((a,b)=>b.score-a.score),winner=sorted[0];
-  const podium=[sorted[1],sorted[0],sorted[2]];
-  app.innerHTML=`<div class="confetti"></div><section class="shell winner">
-    <div class="eyebrow">Match complete</div>
-    <div class="trophy">🏆</div>
-    <h1>${winner.id===myId?'YOU WIN!':esc(winner.name)+' WINS'}</h1>
-    <p class="small">${winner.score} points · ${winner.hp} HP remaining</p>
-    <div class="podium">${podium.map((p,i)=>p?`<div class="step p${[2,1,3][i]}">
-      <div class="avatar" aria-hidden="true">${esc((p.name[0]||'P').toUpperCase())}</div>
-      <b>${esc(p.name)}</b><div class="small">${p.score} pts</div><div class="small">${['🥈','🥇','🥉'][i]}</div></div>`:'<div></div>').join('')}</div>
-    <div style="max-width:620px;margin:auto;text-align:left">
-      <h3>Final scores</h3>
-      ${sorted.map((p,i)=>`<div class="rank ${i===0?'first':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} <b>${esc(p.name)}</b>${p.id===myId?' <span class="small">(you)</span>':''}</span><span class="small"><b style="color:var(--text)">${p.score}</b> pts · ${p.hp} HP · 🔥 ${p.combo}</span></div>`).join('')}
-    </div>
-    <div class="split" style="max-width:620px;margin:22px auto 0">
-      <button class="btn teal" onclick="send({type:'again'})">↻ PLAY AGAIN</button>
-      <button class="btn ghost" onclick="send({type:'home'});home()">⌂ RETURN HOME</button>
-    </div>
-  </section>`;
-  announce('Match complete');
-}
-
-/* ---------------- TOASTS ---------------- */
-function toast(s,kind){
-  let e=document.getElementById('toast');
-  if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}
-  e.className='toast show'+(kind?' '+kind:'');
-  e.textContent=s;announce(s);
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer=setTimeout(()=>e.classList.remove('show'),2000);
-}
-
-/* ---------------- MESSAGE HANDLING (unchanged protocol) ---------------- */
 function handle(m){
-  if(m.type==='error'){toast(m.message,'bad');return}
-  if(m.type==='state'){
-    state=m;myId=myId||state.players.find(p=>p.name===myName)?.id;
-    if(state.phase==='lobby')lobby();else if(state.phase==='question')game();
-    return
-  }
-  if(m.type==='round'){state=m;game();return}
-  if(m.type==='voteUpdate'){state={...state,...m};lobby();return}
-  if(m.type==='tick'){state.time=m.time;updateTimer(m.time);return}
-  if(m.type==='playerUpdate'){
-    state.players=m.players;
-    const cb=document.getElementById('comboBox');if(cb)cb.innerHTML=comboBox();
-    const pu=document.getElementById('powerups');if(pu)pu.innerHTML=powerupRow();
-    const b=document.getElementById('board');if(b)b.innerHTML=boardRows();
-    return
-  }
+  if(m.type==='error'){toast(m.message);const e=document.getElementById('err');if(e)e.textContent=m.message;return}
+  if(m.session){session=m.session;localStorage.setItem('pc_session',session)}
+  if(m.me){myId=m.me;localStorage.setItem('pc_me',myId)}
+  if(m.roomCode){room=m.roomCode;localStorage.setItem('pc_room',room)}
+  if(m.players){state=m;if(m.phase==='lobby'||m.phase==='voteTie')lobby();else if(m.phase==='question')game();else if(m.phase==='finished')finished(m.players)}
+  if(m.type==='round'){state={...state,...m};game()}
+  if(m.type==='tick'){state.timeLeft=m.timeLeft;const t=document.getElementById('timer');if(t){t.style.setProperty('--p',Math.max(0,Math.min(1,m.timeLeft/15)));t.querySelector('span').textContent='0:'+String(Math.max(0,m.timeLeft)).padStart(2,'0');t.classList.toggle('warn',m.timeLeft<=8&&m.timeLeft>4);t.classList.toggle('hot',m.timeLeft<=4);t.setAttribute('aria-label',m.timeLeft+' seconds left')}}
   if(m.type==='answerAck'){
-    if(m.correct)toast(`Correct! +${m.points}`,'good');
-    else toast('Incorrect — combo reset','bad');
-    return
-  }
-  if(m.type==='results'){results(m);return}
-  if(m.type==='attackEvent'){
-    state.players=m.players;
-    document.querySelector(`.player[data-pid]`)&&document.querySelectorAll('.player').forEach(el=>{
-      const p=state.players.find(x=>x.id===el.dataset.pid);
-      if(p&&p.name===m.target)el.classList.add('hit');
-    });
-    refreshPlayerCards();
-    toast(`💥 ${m.attacker} attacked ${m.target} · −10 HP`,'hot');
-    return
-  }
-  if(m.type==='attackBlocked'){state.players=m.players;refreshPlayerCards();toast(`🛡️ ${m.target} blocked ${m.attacker}'s attack!`,'good');return}
-  if(m.type==='powerupEvent'){
-    state.players=m.players;
-    const labels={double:'Double Dose',shield:'Antidote',adrenaline:'Adrenaline'};
-    toast(`⚡ ${m.name} activated ${labels[m.power]||m.power}`);
-    const pu=document.getElementById('powerups');if(pu)pu.innerHTML=powerupRow();
-    const cb=document.getElementById('comboBox');if(cb)cb.innerHTML=comboBox();
-    return
-  }
-  if(m.type==='finished'){finished(m.players);return}
+    document.querySelectorAll('.answer').forEach((b,i)=>{if(i===m.correctIndex)b.classList.add('correct');else if(b.classList.contains('selected')&&!m.correct)b.classList.add('wrong')});
+    toast(m.correct?`✓ Correct +${m.points}${m.attackReady?' · Attack ready':''}`:'✕ Incorrect — combo reset')}
+  if(m.type==='powerupUsed'||m.type==='powerupAward'){if(m.players)state.players=m.players;if(state.phase==='question')game();if(m.type==='powerupAward')toast('🧪 A new power-up was added to your lab')}
+  if(m.type==='results'){state.players=m.players;state.phase='results';results(m)}
+  if(m.type==='attackEvent'){state.players=m.players;toast(m.blocked?`🛡 ${m.target} blocked the attack`:`⚡ ${m.attacker} hit ${m.target} for 10 HP`);setTimeout(()=>{if(state?.phase==='results')results({round:state.round,total:state.total,correctIndex:0,correctText:state.question?.options?.[0]||'',explanation:'',subject:state.question?.subject||'',topic:state.question?.topic||'',difficulty:state.question?.difficulty||'',players:m.players})},500)}
+  if(m.type==='finished'){state.phase='finished';finished(m.players)}
 }
-function refreshPlayerCards(){
-  document.querySelectorAll('.player').forEach(el=>{
-    const p=state.players.find(x=>x.id===el.dataset.pid);
-    if(!p)return;
-    const bar=el.querySelector('.hp i');
-    if(bar){bar.style.width=p.hp+'%';bar.className=p.hp<=40?'low':''}
-    const metric=el.querySelector('.metric');
-    if(metric)metric.innerHTML=`<span><b>${p.score}</b> pts</span><span><b>${p.hp}</b> HP</span><span>🔥 <b>${p.combo}</b></span>`;
-  });
-  const b=document.getElementById('board');if(b)b.innerHTML=boardRows();
-}
-
-connect();setTimeout(home,180);
+connect();home();
 </script>
 </body>
 </html>
